@@ -70,6 +70,13 @@ if [[ -n "${PM_MOCK_TRADING:-}" ]]; then
   mv "$CFG.new" "$CFG"
 fi
 
+# Live mode exits immediately without a key, which makes Coolify roll the deploy back.
+if [[ "$(jq -r '.bot.enable_trading and (.bot.mock_trading | not)' "$CFG")" == "true" && -z "${PM_PRIVATE_KEY:-}" ]]; then
+  echo "PM_PRIVATE_KEY is empty, so live trading is turned back off. Set the key, then redeploy."
+  jq '.bot.enable_trading = false | .bot.mock_trading = true' "$CFG" >"$CFG.new"
+  mv "$CFG.new" "$CFG"
+fi
+
 echo "venue=$(jq -r .venue "$CFG") network=$(jq -r .predict_fun.network "$CFG") enable_trading=$(jq -r .bot.enable_trading "$CFG") mock_trading=$(jq -r .bot.mock_trading "$CFG") wallets=$(jq -r '.predict_fun.wallets_to_track | length' "$CFG")"
 
 pids=()

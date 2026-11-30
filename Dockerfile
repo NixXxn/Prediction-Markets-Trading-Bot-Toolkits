@@ -1,7 +1,9 @@
 # Coolify worker image. The Rust sources in this fork match upstream v0.2.0,
 # so the image uses that release binary instead of compiling on the VPS.
-FROM debian:bookworm-slim
+# Ubuntu 24.04 has glibc 2.39, which the v0.2.0 release binary requires.
+FROM ubuntu:24.04
 
+ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl jq python3 \
     && rm -rf /var/lib/apt/lists/*
@@ -35,6 +37,6 @@ ENV PM_VENUE=predict_fun \
 
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/', timeout=3)"
+    CMD curl -fsS http://127.0.0.1:8080/ || exit 1
 
 ENTRYPOINT ["/app/entrypoint.sh"]
