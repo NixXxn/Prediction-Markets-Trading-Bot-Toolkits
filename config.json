@@ -1,5 +1,5 @@
 {
-  "venue": "polymarket",
+  "venue": "predict_fun",
   "bot": {
     "wallets_to_track": ["0x63ce342161250d705dc0b16df89036c8e5f9ba9a"],
     "enable_trading": false,
